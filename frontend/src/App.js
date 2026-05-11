@@ -1,253 +1,267 @@
-import React, { useState } from "react";
-import axios from "axios";
 import "./App.css";
+import { useState } from "react";
 
 function App() {
 
-  const [isLogin, setIsLogin] = useState(true);
+  const [isLogin, setIsLogin] = useState(false);
 
-  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+
   const [password, setPassword] = useState("");
 
-  const [user, setUser] = useState("");
+  const [notes, setNotes] = useState([]);
 
-  // Todo States
-  const [task, setTask] = useState("");
-  const [tasks, setTasks] = useState([]);
+  const [note, setNote] = useState("");
 
-  // Register User
-  const registerUser = async () => {
+  const [editId, setEditId] = useState(null);
 
-    try {
 
-      await axios.post(
-        "http://localhost:5000/register",
-        {
-          name,
-          email,
-          password
-        }
-      );
 
-      alert("User Registered Successfully");
+  // ================= LOGIN =================
+
+  const loginUser = () => {
+
+    if (
+      email === "o@gmail.com" &&
+      password === "123456"
+    ) {
 
       setIsLogin(true);
 
-    } catch (error) {
-
-      alert("Registration Failed");
-
-    }
-  };
-
-  // Login User
-  const loginUser = async () => {
-
-    try {
-
-      await axios.post(
-        "http://localhost:5000/login",
-        {
-          email,
-          password
-        }
-      );
-
-      setUser("Akshat Raj");
-
       alert("Login Successful");
 
-    } catch (error) {
+    } else {
 
       alert("Invalid Credentials");
 
     }
+
   };
 
-  // Logout
+
+
+  // ================= ADD NOTE =================
+
+  const addNote = () => {
+
+    if (note === "") return;
+
+    const newNote = {
+
+      id: Date.now(),
+
+      text: note
+
+    };
+
+    setNotes([...notes, newNote]);
+
+    setNote("");
+
+  };
+
+
+
+  // ================= DELETE NOTE =================
+
+  const deleteNote = (id) => {
+
+    const updatedNotes =
+      notes.filter(
+        (item) => item.id !== id
+      );
+
+    setNotes(updatedNotes);
+
+  };
+
+
+
+  // ================= EDIT NOTE =================
+
+  const editNote = () => {
+
+    const updatedNotes =
+      notes.map((item) => {
+
+        if (item.id === editId) {
+
+          return {
+            ...item,
+            text: note
+          };
+
+        }
+
+        return item;
+
+      });
+
+    setNotes(updatedNotes);
+
+    setEditId(null);
+
+    setNote("");
+
+  };
+
+
+
+  // ================= LOGOUT =================
+
   const logout = () => {
 
-    setUser("");
+    setIsLogin(false);
+
+    setEmail("");
+
+    setPassword("");
 
   };
 
-  // Add Task
-  const addTask = () => {
 
-    if (task.trim() === "") return;
 
-    setTasks([...tasks, task]);
-
-    setTask("");
-
-  };
-
-  // Delete Task
-  const deleteTask = (index) => {
-
-    const updatedTasks = tasks.filter(
-      (_, i) => i !== index
-    );
-
-    setTasks(updatedTasks);
-
-  };
-
-  // Edit Task
-  const editTask = (index) => {
-
-    const updatedTask = prompt(
-      "Edit Task",
-      tasks[index]
-    );
-
-    if (updatedTask !== null) {
-
-      const updatedTasks = [...tasks];
-
-      updatedTasks[index] = updatedTask;
-
-      setTasks(updatedTasks);
-
-    }
-  };
-
-  // Dashboard
-  if (user) {
-
-    return (
-
-      <div className="container">
-
-        <h1>
-          Welcome Akshat Raj
-        </h1>
-
-        <input
-          type="text"
-          placeholder="Enter Task"
-          value={task}
-          onChange={(e) =>
-            setTask(e.target.value)
-          }
-        />
-
-        <button onClick={addTask}>
-          Add Task
-        </button>
-
-        <ul>
-
-          {tasks.map((t, index) => (
-
-            <li key={index}>
-
-              {t}
-
-              <button
-                onClick={() =>
-                  editTask(index)
-                }
-              >
-                Edit
-              </button>
-
-              <button
-                onClick={() =>
-                  deleteTask(index)
-                }
-              >
-                Delete
-              </button>
-
-            </li>
-
-          ))}
-
-        </ul>
-
-        <button
-          className="logout-btn"
-          onClick={logout}
-        >
-          Logout
-        </button>
-
-      </div>
-
-    );
-  }
+  // ================= UI =================
 
   return (
 
-    <div className="container">
+    <div className="app">
 
-      <h1>
-        {isLogin ? "Login" : "Signup"}
-      </h1>
+      {!isLogin ? (
 
-      {!isLogin && (
+        <div className="card">
 
-        <input
-          type="text"
-          placeholder="Enter Name"
-          value={name}
-          onChange={(e) =>
-            setName(e.target.value)
-          }
-        />
+          <h1>Login</h1>
 
-      )}
+          <input
+            type="email"
+            placeholder="Enter Email"
+            value={email}
+            onChange={(e) =>
+              setEmail(e.target.value)
+            }
+          />
 
-      <input
-        type="email"
-        placeholder="Enter Email"
-        value={email}
-        onChange={(e) =>
-          setEmail(e.target.value)
-        }
-      />
+          <input
+            type="password"
+            placeholder="Enter Password"
+            value={password}
+            onChange={(e) =>
+              setPassword(e.target.value)
+            }
+          />
 
-      <input
-        type="password"
-        placeholder="Enter Password"
-        value={password}
-        onChange={(e) =>
-          setPassword(e.target.value)
-        }
-      />
+          <button onClick={loginUser}>
+            Login
+          </button>
 
-      {isLogin ? (
+          <p
+            style={{
+              marginTop: "15px",
+              color: "white"
+            }}
+          >
+            Email: o@gmail.com
+            <br />
+            Password: 123456
+          </p>
 
-        <button onClick={loginUser}>
-          Login
-        </button>
+        </div>
 
       ) : (
 
-        <button onClick={registerUser}>
-          Signup
-        </button>
+        <div className="dashboard">
+
+          <h1>
+            Welcome Akshat Raj
+          </h1>
+
+          <div className="taskBox">
+
+            <input
+              type="text"
+              placeholder="Enter Note"
+              value={note}
+              onChange={(e) =>
+                setNote(e.target.value)
+              }
+            />
+
+            {editId ? (
+
+              <button onClick={editNote}>
+                Update
+              </button>
+
+            ) : (
+
+              <button onClick={addNote}>
+                Add
+              </button>
+
+            )}
+
+          </div>
+
+          <div className="notes">
+
+            {notes.map((item) => (
+
+              <div
+                className="noteCard"
+                key={item.id}
+              >
+
+                <h3>
+                  {item.text}
+                </h3>
+
+                <div>
+
+                  <button
+                    onClick={() => {
+
+                      setEditId(item.id);
+
+                      setNote(item.text);
+
+                    }}
+                  >
+                    Edit
+                  </button>
+
+                  <button
+                    className="deleteBtn"
+                    onClick={() =>
+                      deleteNote(item.id)
+                    }
+                  >
+                    Delete
+                  </button>
+
+                </div>
+
+              </div>
+
+            ))}
+
+          </div>
+
+          <button
+            className="logoutBtn"
+            onClick={logout}
+          >
+            Logout
+          </button>
+
+        </div>
 
       )}
-
-      <button
-        className="switch-btn"
-        onClick={() =>
-          setIsLogin(!isLogin)
-        }
-      >
-
-        {isLogin
-          ? "Create New Account"
-          : "Already have an account?"}
-
-      </button>
 
     </div>
 
   );
+
 }
 
 export default App;
